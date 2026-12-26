@@ -1,7 +1,9 @@
 import * as React from "react";
+import {Laporan} from "../laporan-real/Laporan";
 import {createRoot} from "react-dom/client";
 import * as XLSX from "xlsx";
 import {Download,Copy,List,Wallet,CalendarCheck,TriangleAlert,Search,ChevronsUpDown,Sun,Moon,ArrowRight,ArrowDown,ArrowUp,ArrowUpDown,CircleDollarSign,Check,PackageCheck,Plus,RotateCcw,Target,TrendingUp,Upload,X,BarChart3,ShieldCheck} from "lucide-react";
+import {Megaphone} from "lucide-react";
 import {Card,CardPanel} from "@coss/ui/components/card";
 import {Switch} from "@coss/ui/components/switch";
 import {Alert,AlertTitle,AlertDescription} from "@coss/ui/components/alert";
@@ -12,12 +14,12 @@ import {Button} from "@coss/ui/components/button";
 import {Table,TableBody,TableCell,TableFooter,TableHead,TableHeader,TableRow} from "@coss/ui/components/table";
 import {Combobox,ComboboxTrigger,ComboboxPopup,ComboboxInput,ComboboxEmpty,ComboboxList,ComboboxItem} from "@coss/ui/components/combobox";
 
-const num=(v:any)=>Number(String(v??"").replace(/\./g,"").replace(",","."))||0;
-const fmt=(n:number)=>Math.round(n).toLocaleString("id-ID");
-const rp=(n:number|null)=>n===null?"–":(n<0?"−Rp":"Rp")+fmt(Math.abs(n));
-const dec=(n:number|null,d=2)=>n===null?"–":n.toLocaleString("id-ID",{maximumFractionDigits:d,minimumFractionDigits:d});
+export const num=(v:any)=>Number(String(v??"").replace(/\./g,"").replace(",","."))||0;
+export const fmt=(n:number)=>Math.round(n).toLocaleString("id-ID");
+export const rp=(n:number|null)=>n===null?"–":(n<0?"−Rp":"Rp")+fmt(Math.abs(n));
+export const dec=(n:number|null,d=2)=>n===null?"–":n.toLocaleString("id-ID",{maximumFractionDigits:d,minimumFractionDigits:d});
 const div=(a:number,b:number)=>b?a/b:null;
-const short=(s:string)=>s.replace(/^LAMELIKA\W*/,"");
+export const short=(s:string)=>s.replace(/^LAMELIKA\W*/,"");
 function table(wb:any,key:string){
   const rows:any[][]=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});
   const h=rows.findIndex(r=>r.includes(key));
@@ -44,7 +46,7 @@ function Delta({v,lowGood=false}:{v:number|null,lowGood?:boolean}){
 }
 const rel=(x:number|null,base:number|null)=>x===null||!base?null:(x-base)/base;
 
-function Upl({n,title,hint,accept,info,onFile}:any){
+export function Upl({n,title,hint,accept,info,onFile}:any){
   return <Card className={"transition-all duration-300 "+(info?"border-2 border-emerald-500 bg-emerald-500/10":"border-2 border-dashed border-muted-foreground/30")}><label className="flex h-full cursor-pointer flex-col items-start gap-3 p-4 focus-within:ring-2 ring-ring rounded-2xl">
     <span key={info?"ok":"kosong"} className={"rounded-full p-3 "+(info?"bg-emerald-600 text-white animate-in zoom-in-50 duration-500":"bg-muted text-muted-foreground")}>{info?<Check className="size-6"/>:<Upload className="size-6"/>}</span>
     <span className="w-full min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2"><b>{n}. {title}</b><Badge variant={info?"success":"warning"} size="lg">{info?"Sudah diunggah":"Belum diunggah"}</Badge></span><span className="mt-1 block break-all text-sm text-muted-foreground">{info||hint}</span></span>
@@ -61,8 +63,8 @@ function Kpi({icon:I,tone,title,claim,real,delta,low,note}:any){
 }
 const O="text-orange-700 dark:text-orange-400",B="text-blue-700 dark:text-blue-300";
 type G=(s:S)=>number|null;
-const sum=(l:any[],k:string)=>l.reduce((t,x)=>t+x[k],0);
-function Total({icon:I,tone,title,value,sub}:any){
+export const sum=(l:any[],k:string)=>l.reduce((t,x)=>t+x[k],0);
+export function Total({icon:I,tone,title,value,sub}:any){
   return <Card><CardPanel className="p-4"><div className="flex items-center gap-2 font-semibold"><span className={"rounded-lg p-2 "+tone}><I className="size-4"/></span>{title}</div><div className="mt-3 text-3xl font-bold tabular-nums">{value}</div><div className="mt-1 text-sm text-muted-foreground">{sub}</div></CardPanel></Card>;
 }
 type V={label:string,tone:any,bep:number|null,laba:number|null,need?:string};
@@ -82,18 +84,19 @@ function verdict(list:any[],s:any,hpp:Record<string,string>,fee:string):V{
   return Math.min(...r)>=bep?out("Untung","success",bep,laba):Math.max(...r)<bep?out("Rugi","error",bep,laba):out("Perlu dicek","warning",bep,laba);
 }
 const stored=(k:string,d:any)=>{try{return JSON.parse(localStorage.getItem(k)??"null")??d}catch{return d}};
-function Hpp({prods,hpp,fee,onHpp,onFee}:any){
+export function Hpp({prods,hpp,fee,onHpp,onFee}:any){
+  const noFee=!onFee;
   const [q,setQ]=React.useState("");
   const g:Record<string,{q:number,name:string}>={};
   prods.forEach((p:any)=>{g[p.sku]??={q:0,name:p.name};g[p.sku].q+=p.q});
   const sold=Object.keys(g).filter(k=>g[k].q>0),find=q.trim().toLowerCase();
   const show=(find?Object.keys(g).filter(k=>(k+" "+g[k].name).toLowerCase().includes(find)):sold).sort((a,b)=>g[b].q-g[a].q);
   return <Card><CardPanel className="space-y-4 p-4">
-    <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-bold">HPP per SKU Induk</h2><p className="text-sm text-muted-foreground">Modal per pcs, termasuk kemasan. Dipakai untuk ROAS BEP dan status untung rugi.</p></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-lg font-bold">HPP per SKU Induk</h2><p className="text-sm text-muted-foreground">Modal per pcs, termasuk kemasan. {noFee?"Dipakai untuk menghitung laba. Tersimpan bersama HPP di Fitur 1.":"Dipakai untuk ROAS BEP dan status untung rugi."}</p></div>
       <Badge size="lg" variant={sold.every(k=>hpp[k])?"success":"warning"}>{sold.filter(k=>hpp[k]).length} dari {sold.length} SKU terjual terisi</Badge></div>
-    {fee===""&&<p role="alert" className="text-sm font-semibold text-warning-foreground">Isi juga Potongan Shopee. Tanpa itu status untung rugi belum muncul (isi 0 jika tidak ada).</p>}
+    {!noFee&&fee===""&&<p role="alert" className="text-sm font-semibold text-warning-foreground">Isi juga Potongan Shopee. Tanpa itu status untung rugi belum muncul (isi 0 jika tidak ada).</p>}
     <div className="flex flex-wrap gap-4">
-      <label className="w-64 text-sm font-medium">Potongan Shopee (% dari omzet)<Input className="mt-1" inputMode="decimal" placeholder="Contoh: 15" value={fee} onChange={(e:any)=>onFee(e.target.value.replace(/[^\d.,]/g,""))}/></label>
+      {!noFee&&<label className="w-64 text-sm font-medium">Potongan Shopee (% dari omzet)<Input className="mt-1" inputMode="decimal" placeholder="Contoh: 15" value={fee} onChange={(e:any)=>onFee(e.target.value.replace(/[^\d.,]/g,""))}/></label>}
       <label className="w-64 text-sm font-medium">Cari SKU<Input className="mt-1" placeholder="Ketik SKU atau nama produk" value={q} onChange={(e:any)=>setQ(e.target.value)}/></label>
     </div>
     <div className="grid max-h-96 gap-2 overflow-y-auto p-1 sm:grid-cols-2 lg:grid-cols-3">{show.map(k=><label key={k} className={"flex items-center gap-3 rounded-xl border p-3 "+(hpp[k]?"border-emerald-500 bg-emerald-500/10":"")}>
@@ -122,8 +125,8 @@ const COLS:Col[]=[
 const load=()=>{try{return JSON.parse(localStorage.getItem("kaitan")||"{}")||{}}catch{return {}}};
 
 const PAGES:any[]=[["unggah","Unggah file",Upload],["ringkasan","Ringkasan",TrendingUp],["tabel","Tabel",BarChart3]];
-const fromHash=()=>PAGES.some(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):"unggah";
-function Guide({steps}:{steps:string[]}){
+const fromHash=()=>location.hash==="#laporan"||PAGES.some(p=>p[0]===location.hash.slice(1))?location.hash.slice(1):"unggah";
+export function Guide({steps}:{steps:string[]}){
   return <Card><CardPanel className="p-4"><div className="mb-2 text-sm font-semibold">Cara mendapatkan file</div><ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">{steps.map(t=><li key={t}>{t}</li>)}</ol></CardPanel></Card>;
 }
 async function period(k:string,f:File){
@@ -255,7 +258,7 @@ function App(){
   return <main className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
     <header className="flex flex-wrap items-center gap-3">
       <span className="rounded-xl bg-orange-500 p-3 text-white"><BarChart3/></span>
-      <div className="flex-1"><h1 className="text-2xl font-bold">Dashboard iklan Shopee</h1><p className="text-sm text-muted-foreground">Klaim laporan iklan dibanding pesanan siap dikirim</p></div>
+      <div className="flex-1"><h1 className="text-2xl font-bold">Dashboard Shopee</h1><p className="text-sm text-muted-foreground">{page==="laporan"?"Laporan real: pesanan, retur, dan dana yang benar-benar cair":"Klaim laporan iklan dibanding pesanan siap dikirim"}</p></div>
       <Badge variant="outline" size="lg"><ShieldCheck/>File tetap di browser Anda</Badge>
       <label className="flex cursor-pointer items-center gap-2">
         <Sun aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"-rotate-90 scale-75 text-muted-foreground":"rotate-0 scale-110 text-amber-500")}/>
@@ -263,6 +266,12 @@ function App(){
         <Moon aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"rotate-0 scale-110 text-indigo-300":"rotate-90 scale-75 text-muted-foreground")}/>
       </label>
     </header>
+    <nav aria-label="Fitur" className="inline-flex gap-1 rounded-xl bg-muted p-1">
+      <Button variant={page!=="laporan"?"outline":"ghost"} onClick={()=>go("unggah")}><Megaphone/>Analisa iklan</Button>
+      <Button variant={page==="laporan"?"outline":"ghost"} onClick={()=>go("laporan")}><Wallet/>Laporan real</Button>
+    </nav>
+    <div hidden={page!=="laporan"}><Laporan ads={ads} adName={names.a} adPeriod={per.a} onAds={(f:File)=>read(readAds,setAds,"a",f)} siap={sum(prods,"q")} claim={sum(ads,"q")} hpp={hpp} onHpp={onHpp}/></div>
+    {page!=="laporan"&&<>
     <nav aria-label="Halaman" className="flex flex-wrap gap-2 border-b pb-3">
       {PAGES.map(([id,label,I]:any,i)=><Button key={id} variant={page===id?"default":"ghost"} aria-current={page===id?"page":undefined} onClick={()=>go(id)}><I/>{i+1}. {label}</Button>)}
     </nav>
@@ -349,6 +358,7 @@ function App(){
       </Table></Card>
       <p className="text-sm text-muted-foreground">Persentase = (siap dikirim − klaim) ÷ klaim. Batal/gagal = pesanan dibuat yang tidak sampai siap dikirim. Angka siap dikirim mencakup penjualan iklan dan organik. Jika satu produk ada di beberapa kampanye, angka siap dikirimnya dibagi sesuai porsi pcs klaim tiap kampanye, jadi pcs per baris adalah hasil pembagian.</p>
     </>}
+  </>}
   </main>;
 }
 const media=matchMedia("(prefers-color-scheme: dark)");
