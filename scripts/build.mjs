@@ -9,6 +9,6 @@ await build({entryPoints:["src/features/analisa-iklan-shopee/App.tsx"],bundle:tr
 execSync("npx tailwindcss -i src/ui/styles/app.css -o dist/app.css --minify",{stdio:"inherit"});
 writeFileSync("dist/index.html",`<!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Analisa Iklan Shopee</title><link rel="stylesheet" href="/app.css">
+<title>Melika Insight</title><link rel="stylesheet" href="/app.css">
 <style>body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans)}</style>
 </head><body><div id="root"></div><script src="/app.js"></script></body></html>`);

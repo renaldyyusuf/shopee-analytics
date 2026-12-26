@@ -258,7 +258,7 @@ function App(){
   return <main className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
     <header className="flex flex-wrap items-center gap-3">
       <span className="rounded-xl bg-orange-500 p-3 text-white"><BarChart3/></span>
-      <div className="flex-1"><h1 className="text-2xl font-bold">Dashboard Shopee</h1><p className="text-sm text-muted-foreground">{page==="laporan"?"Laporan real: pesanan, retur, dan dana yang benar-benar cair":"Klaim laporan iklan dibanding pesanan siap dikirim"}</p></div>
+      <div className="flex-1"><h1 className="text-2xl font-bold">Melika Insight</h1><p className="text-sm text-muted-foreground">{page==="laporan"?"Laporan real: pesanan, retur, dan dana yang benar-benar cair":"Klaim laporan iklan dibanding pesanan siap dikirim"}</p></div>
       <Badge variant="outline" size="lg"><ShieldCheck/>File tetap di browser Anda</Badge>
       <label className="flex cursor-pointer items-center gap-2">
         <Sun aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"-rotate-90 scale-75 text-muted-foreground":"rotate-0 scale-110 text-amber-500")}/>
