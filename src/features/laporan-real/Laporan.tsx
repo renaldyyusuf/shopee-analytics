@@ -155,7 +155,7 @@ export function Laporan({ads,adName,adPeriod,onAds,siap,claim,hpp,onHpp}:any){
   const otherPeriod=adPeriod&&period&&(adPeriod.slice(3,10)!==period.slice(3,10));
 
   return <div className="space-y-5">
-    <div className="grid gap-x-4 gap-y-3 lg:grid-flow-col lg:grid-cols-3 lg:grid-rows-[auto_auto]">
+    <div data-tour="lap-unggah" className="grid gap-x-4 gap-y-3 lg:grid-flow-col lg:grid-cols-3 lg:grid-rows-[auto_auto]">
       <div className="contents">
         <Upl n={1} title="Data penjualan" hint="File Order.all .xlsx" accept=".xlsx" info={names.o} onFile={(f:File)=>read(readOrders,f,d=>{setOrders(d);return `${new Set(d.map((l:any)=>l.id)).size} pesanan`},"o")}/>
         <Guide steps={["Buka Pesanan Saya di Seller Centre.","Klik Export.","Pilih semua status dan periode pesanan.","Unduh file Order.all."]}/>
@@ -184,7 +184,7 @@ export function Laporan({ads,adName,adPeriod,onAds,siap,claim,hpp,onHpp}:any){
       </CardPanel></Card>
 
       <Head icon={Building2}>Biaya operasional (OPEX)</Head>
-      <Opex month={month} items={items} copied={copied} onChange={setItems}/>
+      <div data-tour="opex"><Opex month={month} items={items} copied={copied} onChange={setItems}/></div>
 
       <Head icon={ShoppingCart}>Dari pesanan sampai terjual</Head>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -203,7 +203,7 @@ export function Laporan({ads,adName,adPeriod,onAds,siap,claim,hpp,onHpp}:any){
       <Funnel steps={[["Dipesan",made],["Tidak batal",made-cancel],["Tidak diretur",made-cancel-ret]]}/>
       <Trend days={days}/>
       <Head icon={Banknote}>Ke mana uang pergi</Head>
-      <Card><CardPanel className="p-4">
+      <Card data-tour="alur"><CardPanel className="p-4">
         <p className="mb-3 text-sm text-muted-foreground">Dari harga produk {rp(gross)}</p>
         <Stack total={gross} format={rp} parts={[{label:"Pengembalian dana",v:-refund,color:"bg-red-500"},{label:"Potongan Shopee",v:gross+refund-cash,color:"bg-violet-500"},...(totalCogs===null?[{label:"Sisa sebelum HPP",v:cash-(adCost??0)-opex,color:"bg-blue-500"}]:[{label:"HPP",v:totalCogs,color:"bg-amber-400"}]),{label:"Biaya iklan",v:adCost??0,color:"bg-orange-500"},{label:"OPEX",v:opex,color:"bg-pink-500"},{label:"Laba",v:profit??0,color:"bg-emerald-500"}]}/>
       </CardPanel></Card>

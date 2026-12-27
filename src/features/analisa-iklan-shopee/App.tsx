@@ -1,5 +1,6 @@
 import * as React from "react";
 import {Laporan} from "../laporan-real/Laporan";
+import {Panduan} from "../panduan/Panduan";
 import {createRoot} from "react-dom/client";
 import * as XLSX from "xlsx";
 import {Download,Copy,List,Wallet,CalendarCheck,TriangleAlert,Search,ChevronsUpDown,Sun,Moon,ArrowRight,ArrowDown,ArrowUp,ArrowUpDown,CircleDollarSign,Check,PackageCheck,Plus,RotateCcw,Target,TrendingUp,Upload,X,BarChart3,ShieldCheck} from "lucide-react";
@@ -271,13 +272,14 @@ function App(){
       <span className="rounded-2xl bg-white p-3 text-violet-700"><BarChart3/></span>
       <div className="flex-1"><h1 className="text-3xl font-bold sm:text-4xl">Melika Insight</h1><p className="text-sm text-white/85">{page==="laporan"?"Laporan real: pesanan, retur, dan dana yang benar-benar cair":"Klaim laporan iklan dibanding pesanan siap dikirim"}</p></div>
       <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm"><ShieldCheck className="size-4"/>File tetap di browser Anda</span>
-      <div className="rounded-full bg-white px-3 py-1.5 text-slate-800"><label className="flex cursor-pointer items-center gap-2">
+      <Panduan go={go}/>
+      <div data-tour="tema" className="rounded-full bg-white px-3 py-1.5 text-slate-800"><label className="flex cursor-pointer items-center gap-2">
         <Sun aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"-rotate-90 scale-75 text-slate-400":"rotate-0 scale-110 text-amber-500")}/>
         <Switch checked={theme.dark} onCheckedChange={theme.toggle} aria-label="Mode gelap"/>
         <Moon aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"rotate-0 scale-110 text-violet-300":"rotate-90 scale-75 text-slate-400")}/>
       </label></div>
     </header>
-    <nav aria-label="Fitur" className="sticky top-0 z-40 -mx-4 bg-background/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+    <nav data-tour="fitur" aria-label="Fitur" className="sticky top-0 z-40 -mx-4 bg-background/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
       <div className="grid grid-cols-2 gap-2 rounded-full border bg-card p-1.5 shadow-lg">
         {([["unggah","Analisa iklan","Klaim iklan vs siap dikirim",Megaphone,page!=="laporan","bg-[#6c47ff]"],["laporan","Laporan real","Dana cair, HPP, OPEX, laba",Wallet,page==="laporan","bg-[#6c47ff]"]] as any[]).map(([to,title,sub,I,on,color])=>
           <button key={to} type="button" aria-current={on?"page":undefined} onClick={()=>{if(!on)go(to)}} className={"flex cursor-pointer items-center justify-center gap-3 rounded-full px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:justify-start "+(on?color+" text-white shadow-md":"text-foreground hover:bg-accent")}>
@@ -289,14 +291,14 @@ function App(){
     </nav>
     <div hidden={page!=="laporan"}><Laporan ads={ads} adName={names.a} adPeriod={per.a} onAds={(f:File)=>read(readAds,setAds,"a",f)} siap={sum(prods,"q")} claim={sum(ads,"q")} hpp={hpp} onHpp={onHpp}/></div>
     {page!=="laporan"&&<>
-    <nav aria-label="Halaman" className="flex flex-wrap gap-2 border-b pb-3">
+    <nav data-tour="langkah" aria-label="Halaman" className="flex flex-wrap gap-2 border-b pb-3">
       {PAGES.map(([id,label,I]:any,i)=><Button key={id} variant={page===id?"default":"ghost"} aria-current={page===id?"page":undefined} onClick={()=>go(id)}><I/>{i+1}. {label}</Button>)}
     </nav>
     {err&&<p role="alert" className="text-destructive-foreground">{err}</p>}
     {ready&&<Period a={per.a} p={per.p} more={[extra.o.per,extra.g.per].filter(Boolean)}/>}
     {page==="unggah"?<>
       <p role="status" className={"font-semibold "+(ready?"text-success-foreground":"text-muted-foreground")}>{[ads.length,prods.length,extra.o.name,extra.g.name].filter(Boolean).length} dari 4 file sudah diunggah.{ready?(extra.o.name&&extra.g.name?" Anda bisa lanjut ke ringkasan.":" Unggah juga file 3 dan 4 agar produk grup dan iklan otomatis terkait sendiri."):" File 1 dan 2 wajib."}</p>
-      <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-flow-col lg:grid-cols-4 lg:grid-rows-[auto_auto]">
+      <div data-tour="unggah" className="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-flow-col lg:grid-cols-4 lg:grid-rows-[auto_auto]">
         <div className="contents">
           <Upl n={1} title="Laporan iklan" hint="File .csv dari Iklan Shopee" accept=".csv" info={names.a} onFile={(f:File)=>read(readAds,setAds,"a",f)}/>
           <Guide steps={["Buka Shopee Seller Centre.","Pilih Pusat Promosi, lalu Iklan Shopee.","Pastikan tab Semua Iklan terbuka, lalu atur periode.","Klik Download Data dan unduh file CSV."]}/>
@@ -314,12 +316,12 @@ function App(){
           <Guide steps={["Buka Iklan Shopee.","Buka data grup iklan.","Atur periode yang sama.","Klik Download Data semua grup."]}/>
         </div>
       </div>
-      {prods.length>0&&<Hpp prods={prods} hpp={hpp} fee={fee} onHpp={onHpp} onFee={onFee}/>}
+      {prods.length>0&&<div data-tour="hpp"><Hpp prods={prods} hpp={hpp} fee={fee} onHpp={onHpp} onFee={onFee}/></div>}
       <p className="text-sm text-muted-foreground">Gunakan periode yang sama untuk kedua file. Nama menu bisa sedikit berbeda di akun Anda.</p>
       <div className="flex justify-end"><Button size="lg" disabled={!ready} onClick={()=>go("ringkasan")}>Lihat ringkasan<ArrowRight/></Button></div>
     </>:!ready?<Card><CardPanel className="space-y-3 py-14 text-center text-muted-foreground"><Upload className="mx-auto"/><p>Unggah kedua file dulu di halaman 1.</p><Button onClick={()=>go("unggah")}>Ke halaman unggah</Button></CardPanel></Card>:page==="ringkasan"?<>
       <h2 className="text-lg font-bold">Total periode {per.a||""}</h2>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div data-tour="total" className="grid gap-3 md:grid-cols-3">
         <Total icon={Wallet} tone="bg-orange-500/10 text-orange-600" title="Biaya iklan terpakai" value={rp(sum(ads,"b"))} sub={`Dari ${ads.length} kampanye`}/>
         <Total icon={PackageCheck} tone="bg-blue-500/10 text-blue-600" title="Total pcs terjual" value={fmt(sum(prods,"q"))} sub={`Seluruh toko, siap dikirim. Klaim iklan: ${fmt(sum(ads,"q"))} pcs`}/>
         <Total icon={CircleDollarSign} tone="bg-emerald-500/10 text-emerald-600" title="Total omzet" value={rp(sum(prods,"r"))} sub={`Seluruh toko, siap dikirim. Klaim iklan: ${rp(sum(ads,"r"))}`}/>
@@ -342,9 +344,9 @@ function App(){
     </>:<>
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
         <div className="flex flex-wrap gap-4 font-medium"><span className={O}>Angka oranye: klaim iklan</span><span className={B}>Angka biru: siap dikirim (+organik)</span></div>
-        <div className="flex flex-wrap items-center gap-2"><Button onClick={download}><Download/>Unduh laporan untuk AI</Button><Button variant="outline" onClick={copy}><Copy/>Salin laporan</Button><Button variant="outline" onClick={()=>keep({})}><RotateCcw/>Kaitan otomatis</Button></div>
+        <div data-tour="unduh" className="flex flex-wrap items-center gap-2"><Button onClick={download}><Download/>Unduh laporan untuk AI</Button><Button variant="outline" onClick={copy}><Copy/>Salin laporan</Button><Button variant="outline" onClick={()=>keep({})}><RotateCcw/>Kaitan otomatis</Button></div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-tour="filter" className="flex flex-wrap items-center gap-2">
         <Input type="search" className="w-72" aria-label="Filter produk" placeholder="Cari produk, SKU, atau kampanye" value={find} onChange={(e:any)=>setFind(e.target.value)}/>
         {LEVELS.map(([id,label,dot])=><Button key={id} size="sm" variant={lv===id?"default":"outline"} aria-pressed={lv===id} onClick={()=>setLv(id)}>{dot&&<i className={"size-2.5 rounded-full "+dot}/>}{label} · {found.filter(r=>id==="semua"||level(r.s.fq)===id).length}</Button>)}
       </div>
@@ -356,7 +358,7 @@ function App(){
           {cols.map((c,i)=><TableHead key={c.t} className="h-auto px-2 py-3 text-right align-top"><div className="flex h-5 items-center justify-end text-sm font-bold text-foreground">{c.t}</div><div className="mt-2 flex h-7 items-center justify-end gap-0.5">{c.keys.map(([l],k)=><Sort key={l} c={i*3+k} label={l} cls={k===c.keys.length-1?"-me-1":""}/>)}</div></TableHead>)}
         </TableRow></TableHeader>
         <TableBody>{!shown.length&&<TableRow><TableCell colSpan={cols.length+1} className="py-10 text-center text-muted-foreground">Tidak ada kampanye yang cocok dengan filter.</TableCell></TableRow>}{shown.map(({a,mine,s},i)=><TableRow key={a.name} className={ROW[level(s.fq)]||(i%2?"bg-slate-100 dark:bg-white/5":"")}>
-          <TableCell className="min-w-60 whitespace-normal px-3 py-3 align-middle">
+          <TableCell data-tour="produk" className="min-w-60 whitespace-normal px-3 py-3 align-middle">
             <div className={EDGE[level(s.fq)]+" flex items-start gap-2 border-l-4 pl-2 text-[15px] font-bold leading-snug"}><span className="text-violet-700 dark:text-violet-300">{short(a.name).slice(0,60)}</span>{!mine.length&&<Badge variant="warning">Belum dikaitkan</Badge>}</div>
             
             <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-3">{items[a.name]?<Items name={a.name} mine={mine} onDrop={(c:string)=>link(a.name,c,false)}/>:<>{(open.includes(a.name)?mine:mine.slice(0,3)).map(p=><Button key={p.code} size="xs" variant="secondary" title={`${p.name} · klaim ${p.claim} pcs${p.shared?" · juga ada di kampanye lain":""}`} aria-label={"Lepas "+p.name} onClick={()=>link(a.name,p.code,false)}>{short(p.name).slice(0,18)}<X/></Button>)}
