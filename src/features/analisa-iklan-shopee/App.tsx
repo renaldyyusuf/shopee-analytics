@@ -64,6 +64,17 @@ function Kpi({icon:I,tone,title,claim,real,delta,low,note}:any){
 const O="text-orange-700 dark:text-orange-400",B="text-blue-700 dark:text-blue-300";
 type G=(s:S)=>number|null;
 export const sum=(l:any[],k:string)=>l.reduce((t,x)=>t+x[k],0);
+function Breakdown({rows}:any){
+  const top=[...rows].sort((a:any,b:any)=>b.s.b-a.s.b).slice(0,8);
+  const mb=Math.max(1,...top.map((r:any)=>r.s.b)),mr=Math.max(1,...top.flatMap((r:any)=>[r.s.roasC??0,r.s.roasS??0]));
+  const Bar=({v,max,color,text}:any)=><div className="flex items-center gap-2"><div className="h-2.5 flex-1 rounded-full bg-muted"><div className={"h-full rounded-full "+color} style={{width:(v??0)/max*100+"%"}}/></div><span className="w-24 text-right text-sm font-semibold tabular-nums">{text}</span></div>;
+  return <Card><CardPanel className="p-5"><h3 className="font-bold">Rincian per kampanye</h3><p className="mb-4 text-sm text-muted-foreground">8 kampanye dengan biaya terbesar · ungu: biaya · oranye: ROAS klaim · biru: ROAS siap kirim (+organik)</p>
+    <div className="space-y-4">{top.map((r:any)=><div key={r.a.name} className="grid items-center gap-2 md:grid-cols-[minmax(0,16rem)_1fr_1fr] md:gap-6">
+      <div className="truncate text-sm font-semibold" title={r.a.name}>{short(r.a.name)}</div>
+      <Bar v={r.s.b} max={mb} color="bg-[#6c47ff]" text={rp(r.s.b)}/>
+      <div className="space-y-1"><Bar v={r.s.roasC} max={mr} color="bg-orange-500" text={dec(r.s.roasC)}/><Bar v={r.s.roasS} max={mr} color="bg-blue-500" text={dec(r.s.roasS)}/></div>
+    </div>)}</div></CardPanel></Card>;
+}
 export function Total({icon:I,tone,title,value,sub}:any){
   return <Card><CardPanel className="p-4"><div className="flex items-center gap-2 font-semibold"><span className={"rounded-lg p-2 "+tone}><I className="size-4"/></span>{title}</div><div className="mt-3 text-3xl font-bold tabular-nums">{value}</div><div className="mt-1 text-sm text-muted-foreground">{sub}</div></CardPanel></Card>;
 }
@@ -107,7 +118,7 @@ export function Hpp({prods,hpp,fee,onHpp,onFee}:any){
 }
 const level=(f:number|null)=>{if(f===null)return "none";const v=Math.round(f*1000)/10;return v<10?"baik":v<=20?"wajar":"perhatian"};
 const ROW:Record<string,string>={baik:"bg-emerald-500/6",wajar:"bg-amber-400/8",perhatian:"bg-red-500/7"};
-const EDGE:Record<string,string>={baik:"border-emerald-500",wajar:"border-amber-400",perhatian:"border-red-500",none:"border-indigo-500"};
+const EDGE:Record<string,string>={baik:"border-emerald-500",wajar:"border-amber-400",perhatian:"border-red-500",none:"border-violet-500"};
 const LEVELS=[["semua","Semua",""],["baik","Baik (<10%)","bg-emerald-500"],["wajar","Wajar (10–20%)","bg-amber-400"],["perhatian","Perlu perhatian (>20%)","bg-red-500"],["none","Belum ada data","bg-muted-foreground"]];
 type Col={t:string,keys:[string,G][],cell:(s:S)=>React.ReactNode};
 const pair=(t:string,c:G,r:G,f:(n:number|null)=>string,low=false):Col=>{const d:G=s=>rel(r(s),c(s));return {t,keys:[["Klaim",c],["Siap",r],["Selisih",d]],
@@ -256,19 +267,25 @@ function App(){
   };
   const copy=async()=>{try{await navigator.clipboard.writeText(report());setNote("Laporan disalin. Tempel ke AI agent Anda.")}catch{setNote("Gagal menyalin. Pakai tombol Unduh laporan.")}};
   return <main className="mx-auto max-w-7xl space-y-5 p-4 sm:p-6">
-    <header className="flex flex-wrap items-center gap-3">
-      <span className="rounded-xl bg-orange-500 p-3 text-white"><BarChart3/></span>
-      <div className="flex-1"><h1 className="text-2xl font-bold">Melika Insight</h1><p className="text-sm text-muted-foreground">{page==="laporan"?"Laporan real: pesanan, retur, dan dana yang benar-benar cair":"Klaim laporan iklan dibanding pesanan siap dikirim"}</p></div>
-      <Badge variant="outline" size="lg"><ShieldCheck/>File tetap di browser Anda</Badge>
-      <label className="flex cursor-pointer items-center gap-2">
-        <Sun aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"-rotate-90 scale-75 text-muted-foreground":"rotate-0 scale-110 text-amber-500")}/>
+    <header className="brand-gradient flex flex-wrap items-center gap-4 rounded-3xl px-5 py-7 text-white sm:px-8">
+      <span className="rounded-2xl bg-white p-3 text-violet-700"><BarChart3/></span>
+      <div className="flex-1"><h1 className="text-3xl font-bold sm:text-4xl">Melika Insight</h1><p className="text-sm text-white/85">{page==="laporan"?"Laporan real: pesanan, retur, dan dana yang benar-benar cair":"Klaim laporan iklan dibanding pesanan siap dikirim"}</p></div>
+      <span className="flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-sm"><ShieldCheck className="size-4"/>File tetap di browser Anda</span>
+      <div className="rounded-full bg-white px-3 py-1.5 text-slate-800"><label className="flex cursor-pointer items-center gap-2">
+        <Sun aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"-rotate-90 scale-75 text-slate-400":"rotate-0 scale-110 text-amber-500")}/>
         <Switch checked={theme.dark} onCheckedChange={theme.toggle} aria-label="Mode gelap"/>
-        <Moon aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"rotate-0 scale-110 text-indigo-300":"rotate-90 scale-75 text-muted-foreground")}/>
-      </label>
+        <Moon aria-hidden className={"size-5 transition-all duration-500 motion-reduce:transition-none "+(theme.dark?"rotate-0 scale-110 text-violet-300":"rotate-90 scale-75 text-slate-400")}/>
+      </label></div>
     </header>
-    <nav aria-label="Fitur" className="inline-flex gap-1 rounded-xl bg-muted p-1">
-      <Button variant={page!=="laporan"?"outline":"ghost"} onClick={()=>go("unggah")}><Megaphone/>Analisa iklan</Button>
-      <Button variant={page==="laporan"?"outline":"ghost"} onClick={()=>go("laporan")}><Wallet/>Laporan real</Button>
+    <nav aria-label="Fitur" className="sticky top-0 z-40 -mx-4 bg-background/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="grid grid-cols-2 gap-2 rounded-full border bg-card p-1.5 shadow-lg">
+        {([["unggah","Analisa iklan","Klaim iklan vs siap dikirim",Megaphone,page!=="laporan","bg-[#6c47ff]"],["laporan","Laporan real","Dana cair, HPP, OPEX, laba",Wallet,page==="laporan","bg-[#6c47ff]"]] as any[]).map(([to,title,sub,I,on,color])=>
+          <button key={to} type="button" aria-current={on?"page":undefined} onClick={()=>{if(!on)go(to)}} className={"flex cursor-pointer items-center justify-center gap-3 rounded-full px-3 py-2.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring sm:justify-start "+(on?color+" text-white shadow-md":"text-foreground hover:bg-accent")}>
+            <span className={"rounded-full p-2 "+(on?"bg-white/20":"bg-violet-500/10 text-violet-600 dark:text-violet-300")}><I className="size-5"/></span>
+            <span><span className="block text-base font-bold leading-tight">{title}</span><span className="hidden text-xs opacity-90 sm:block">{sub}</span></span>
+            {on&&<span className="ms-auto hidden rounded-full bg-white px-2.5 py-0.5 text-xs font-bold text-slate-900 md:block">Sedang dibuka</span>}
+          </button>)}
+      </div>
     </nav>
     <div hidden={page!=="laporan"}><Laporan ads={ads} adName={names.a} adPeriod={per.a} onAds={(f:File)=>read(readAds,setAds,"a",f)} siap={sum(prods,"q")} claim={sum(ads,"q")} hpp={hpp} onHpp={onHpp}/></div>
     {page!=="laporan"&&<>
@@ -314,6 +331,7 @@ function App(){
         <Kpi icon={Target} tone="bg-violet-500/10 text-violet-600" title="CPR (biaya per pcs)" claim={rp(T.cpC)} real={rp(T.cpS)} delta={rel(T.cpS,T.cpC)} low note="Siap kirim (+organik)"/>
       </div>
       <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><CircleDollarSign className="size-4"/>Ringkasan mencakup {linked.length} dari {ads.length} kampanye yang sudah dikaitkan ke produk.</p>
+      <Breakdown rows={rows}/>
       <h2 className="pt-2 text-lg font-bold">Status untung rugi</h2>
       <Card><CardPanel className="space-y-2 p-4">
         <div className="flex flex-wrap gap-2">{[["Untung","success"],["Rugi","error"],["Perlu dicek","warning"],["Isi HPP","warning"],["Isi potongan","warning"],["Belum ada penjualan","warning"],["Belum dikaitkan","outline"]].map(([l,t]:any)=><Badge key={l} size="lg" variant={t}>{l}: {count(l)} kampanye</Badge>)}</div>
@@ -339,7 +357,7 @@ function App(){
         </TableRow></TableHeader>
         <TableBody>{!shown.length&&<TableRow><TableCell colSpan={cols.length+1} className="py-10 text-center text-muted-foreground">Tidak ada kampanye yang cocok dengan filter.</TableCell></TableRow>}{shown.map(({a,mine,s},i)=><TableRow key={a.name} className={ROW[level(s.fq)]||(i%2?"bg-slate-100 dark:bg-white/5":"")}>
           <TableCell className="min-w-60 whitespace-normal px-3 py-3 align-middle">
-            <div className={EDGE[level(s.fq)]+" flex items-start gap-2 border-l-4 pl-2 text-[15px] font-bold leading-snug"}><span className="text-indigo-700 dark:text-indigo-300">{short(a.name).slice(0,60)}</span>{!mine.length&&<Badge variant="warning">Belum dikaitkan</Badge>}</div>
+            <div className={EDGE[level(s.fq)]+" flex items-start gap-2 border-l-4 pl-2 text-[15px] font-bold leading-snug"}><span className="text-violet-700 dark:text-violet-300">{short(a.name).slice(0,60)}</span>{!mine.length&&<Badge variant="warning">Belum dikaitkan</Badge>}</div>
             
             <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-3">{items[a.name]?<Items name={a.name} mine={mine} onDrop={(c:string)=>link(a.name,c,false)}/>:<>{(open.includes(a.name)?mine:mine.slice(0,3)).map(p=><Button key={p.code} size="xs" variant="secondary" title={`${p.name} · klaim ${p.claim} pcs${p.shared?" · juga ada di kampanye lain":""}`} aria-label={"Lepas "+p.name} onClick={()=>link(a.name,p.code,false)}>{short(p.name).slice(0,18)}<X/></Button>)}
             {mine.length>3&&<Button size="xs" variant="link" onClick={()=>setOpen(o=>o.includes(a.name)?o.filter(n=>n!==a.name):[...o,a.name])}>{open.includes(a.name)?"Ringkas":`+${mine.length-3} lainnya`}</Button>}</>}

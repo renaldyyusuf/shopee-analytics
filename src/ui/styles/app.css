@@ -463,3 +463,11 @@
 }
 :root{--font-sans:system-ui,-apple-system,"Segoe UI",sans-serif;--font-mono:monospace}
 body,header,[data-slot=card],th,td,tr{transition:background-color .3s,color .3s,border-color .3s}@media(prefers-reduced-motion:reduce){body,header,[data-slot=card],th,td,tr{transition:none}}
+
+/* Tema Melika: ungu, latar lembut, tombol pil */
+:root:root{--background:#faf9ff;--foreground:#1b0b3b;--card:#fff;--card-foreground:#1b0b3b;--popover:#fff;--popover-foreground:#1b0b3b;--primary:#6c47ff;--primary-foreground:#fff;--secondary:#efebff;--muted:#f1eefb;--muted-foreground:#645a7d;--accent:#efebff;--border:rgb(27 11 59/.1);--input:rgb(27 11 59/.14);--ring:#6c47ff;--radius:.875rem;--font-sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root:root.dark{--background:#110a1f;--foreground:#f5f2ff;--card:#1a1130;--card-foreground:#f5f2ff;--popover:#1a1130;--popover-foreground:#f5f2ff;--primary:#8b6dff;--secondary:#2a1d4a;--muted:#241a3d;--muted-foreground:#b4abc9;--accent:#2a1d4a;--border:rgb(255 255 255/.1);--input:rgb(255 255 255/.14);--ring:#8b6dff}
+[data-slot=button]{border-radius:999px}
+[data-slot=card]{box-shadow:0 1px 2px rgb(27 11 59/.04),0 8px 24px -12px rgb(27 11 59/.12)}
+h1,h2{letter-spacing:-.02em}
+.brand-gradient{background:radial-gradient(120% 160% at 100% 0%,#ff5a5f 0%,transparent 45%),radial-gradient(100% 160% at 70% 100%,#e0489e 0%,transparent 55%),linear-gradient(110deg,#2a1066,#6c47ff)}

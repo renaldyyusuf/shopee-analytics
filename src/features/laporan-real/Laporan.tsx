@@ -48,7 +48,7 @@ function Stack({parts,total,format}:any){
     <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-6">{shown.map((p:any)=><div key={p.label}><div className="flex items-center gap-1.5 text-xs text-muted-foreground"><i className={"size-2.5 shrink-0 rounded-full "+p.color}/>{p.label}</div><div className="font-bold tabular-nums">{format(p.v)}</div><div className="text-xs text-muted-foreground">{dec(p.v/total*100,1)}%</div></div>)}</div>
   </div>;
 }
-const Head=({icon:I,children}:any)=><h2 className="flex items-center gap-2 pt-2 text-lg font-bold"><span className="rounded-lg bg-indigo-500/10 p-1.5 text-indigo-600 dark:text-indigo-300"><I className="size-4"/></span>{children}</h2>;
+const Head=({icon:I,children}:any)=><h2 className="flex items-center gap-2 pt-2 text-lg font-bold"><span className="rounded-lg bg-violet-500/10 p-1.5 text-violet-600 dark:text-violet-300"><I className="size-4"/></span>{children}</h2>;
 
 type Cost={name:string,amount:string};
 const DEFAULTS:Cost[]=["Gaji karyawan","Listrik","Internet","Sewa tempat","Kemasan & perlengkapan"].map(name=>({name,amount:""}));
@@ -65,6 +65,37 @@ function Opex({month,items,copied,onChange}:any){
     </div>)}</div>
     <Button variant="outline" onClick={()=>onChange([...items,{name:"",amount:""}])}><Plus/>Tambah biaya</Button>
   </CardPanel></Card>;
+}
+
+function Funnel({steps}:any){
+  const top=steps[0][1]||1;
+  return <Card><CardPanel className="p-5"><h3 className="mb-1 font-bold">Corong pesanan</h3><p className="mb-4 text-sm text-muted-foreground">Berapa pcs yang bertahan di tiap tahap</p>
+    <div className="grid grid-cols-3 gap-3">{steps.map(([l,v]:any,i:number)=><div key={l}>
+      <div className="flex h-44 items-end rounded-xl bg-muted"><div className="w-full rounded-xl bg-[#6c47ff]" style={{height:v/top*100+"%",opacity:1-i*0.18}}/></div>
+      <div className="mt-2 text-sm text-muted-foreground">{i+1}. {l}</div><div className="text-2xl font-bold tabular-nums">{fmt(v)} pcs</div>
+      <div className="text-sm">{dec(v/top*100,1)}% dari dipesan{i>0&&<span className="text-red-600"> · hilang {fmt(steps[i-1][1]-v)}</span>}</div>
+    </div>)}</div></CardPanel></Card>;
+}
+function Trend({days}:{days:[string,number,number][]}){
+  const max=Math.max(1,...days.map(d=>d[1])),x=(i:number)=>40+i*(950/Math.max(1,days.length-1)),y=(v:number)=>190-v/max*170;
+  const [at,setAt]=React.useState<number|null>(null);
+  const move=(e:React.PointerEvent<SVGSVGElement>)=>{const r=e.currentTarget.getBoundingClientRect(),vx=(e.clientX-r.left)/r.width*1000;setAt(Math.max(0,Math.min(days.length-1,Math.round((vx-40)/(950/Math.max(1,days.length-1))))))};
+  const cur=at===null?null:days[at];
+  const path=(k:1|2)=>days.map((d,i)=>`${i?"L":"M"}${x(i)},${y(d[k])}`).join(" ");
+  return <Card><CardPanel className="p-5"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Tren harian (tanggal pesanan)</h3>
+      <div className="flex gap-4 text-sm"><span className="flex items-center gap-1.5"><i className="size-2.5 rounded-full bg-[#6c47ff]"/>Dipesan</span><span className="flex items-center gap-1.5"><i className="size-2.5 rounded-full bg-emerald-500"/>Terjual (tanpa batal & retur)</span></div></div>
+    <div className="overflow-x-auto"><div className="relative min-w-[640px]"><svg viewBox="0 0 1000 215" className="block w-full cursor-crosshair touch-pan-x" onPointerMove={move} onPointerDown={move} onPointerLeave={(e:any)=>{if(e.pointerType==="mouse")setAt(null)}} role="img" aria-label="Grafik pcs dipesan dan terjual per hari">
+      {[0,0.5,1].map(g=><g key={g}><line x1="40" x2="990" y1={y(max*g)} y2={y(max*g)} stroke="currentColor" opacity="0.12"/><text x="30" y={y(max*g)+4} textAnchor="end" fontSize="11" fill="currentColor" opacity="0.6">{Math.round(max*g)}</text></g>)}
+      <path d={`${path(1)} L${x(days.length-1)},190 L40,190 Z`} fill="#6c47ff" opacity="0.1"/>
+      <path d={path(1)} fill="none" stroke="#6c47ff" strokeWidth="2.5"/><path d={path(2)} fill="none" stroke="#10b981" strokeWidth="2.5"/>
+      {days.map((d,i)=>(i%5===0)&&<text key={d[0]} x={x(i)} y="208" textAnchor={i===days.length-1?"end":"middle"} fontSize="11" fill="currentColor" opacity="0.6">{d[0].slice(8)}/{d[0].slice(5,7)}</text>)}
+      {cur&&<g pointerEvents="none"><line x1={x(at!)} x2={x(at!)} y1="12" y2="190" stroke="currentColor" opacity="0.35" strokeDasharray="4 3"/><circle cx={x(at!)} cy={y(cur[1])} r="5" fill="#6c47ff" stroke="#fff" strokeWidth="2"/><circle cx={x(at!)} cy={y(cur[2])} r="5" fill="#10b981" stroke="#fff" strokeWidth="2"/></g>}
+    </svg>
+    {cur&&<div className="pointer-events-none absolute top-1 w-48 rounded-xl border bg-popover p-3 text-sm text-popover-foreground shadow-lg" style={{left:`${x(at!)/10}%`,transform:x(at!)>700?"translateX(calc(-100% - 12px))":"translateX(12px)"}}>
+      <div className="mb-1 font-bold">{cur[0].split("-").reverse().join("/")}</div>
+      {([["Dipesan",cur[1],"bg-[#6c47ff]"],["Terjual",cur[2],"bg-emerald-500"],["Batal & retur",cur[1]-cur[2],"bg-red-500"]] as any[]).map(([l,v,c])=><div key={l} className="flex items-center justify-between gap-2"><span className="flex items-center gap-1.5"><i className={"size-2 rounded-full "+c}/>{l}</span><b className="tabular-nums">{fmt(v)} pcs</b></div>)}
+    </div>}
+    </div></div></CardPanel></Card>;
 }
 
 export function Laporan({ads,adName,adPeriod,onAds,siap,claim,hpp,onHpp}:any){
@@ -115,6 +146,9 @@ export function Laporan({ads,adName,adPeriod,onAds,siap,claim,hpp,onHpp}:any){
   const why:Record<string,number>={};
   orders.filter(l=>l.status==="Batal").forEach(l=>{const k=reason(l.why);why[k]=(why[k]??0)+l.qty});
 
+  const daily:Record<string,[number,number]>={};
+  orders.forEach(l=>{const d=daily[l.date]??=[0,0];d[0]+=l.qty;if(l.status!=="Batal")d[1]+=l.qty-l.ret});
+  const days=Object.keys(daily).sort().map(k=>[k,daily[k][0],daily[k][1]] as [string,number,number]);
   const flow:([string,number|null,string?])[]=[["Harga produk (pesanan yang dananya cair)",gross],["Pengembalian dana ke pembeli",refund],...fees,["Ongkir dan lainnya (bersih)",other],["Dana dilepaskan",payout,"sub"],["Penyesuaian setelah dana dilepas",adjust],["Uang diterima",cash,"sub"],["HPP barang terjual",totalCogs===null?null:-totalCogs],["Biaya iklan",adCost===null?null:-adCost],["Laba sebelum OPEX",before,"sub"],["Biaya operasional (OPEX)",-opex],[adCost===null?"Laba sebelum iklan":"Laba bersih",profit,"total"]];
   const ready=orders.length>0&&!!inc;
   const shown=skus.filter((s:any)=>(s.sku+" "+s.name).toLowerCase().includes(find.trim().toLowerCase())).sort((a:any,b:any)=>b.q-a.q||b.made-a.made);
@@ -166,6 +200,8 @@ export function Laporan({ads,adName,adPeriod,onAds,siap,claim,hpp,onHpp}:any){
       </CardPanel></Card>
       {ads.length>0&&<p className="text-sm">Perbandingan pcs: klaim iklan <b>{fmt(claim)}</b>{siap>0&&<> · siap dikirim <b>{fmt(siap)}</b></>} · terjual real <b>{fmt(real)}</b></p>}
 
+      <Funnel steps={[["Dipesan",made],["Tidak batal",made-cancel],["Tidak diretur",made-cancel-ret]]}/>
+      <Trend days={days}/>
       <Head icon={Banknote}>Ke mana uang pergi</Head>
       <Card><CardPanel className="p-4">
         <p className="mb-3 text-sm text-muted-foreground">Dari harga produk {rp(gross)}</p>
