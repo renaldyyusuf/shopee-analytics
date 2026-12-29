@@ -16,6 +16,7 @@ const STEPS:[string,string,string,string][]=[
   ["laporan","lap-unggah","Laporan real: unggah file","Unggah Order.all, Income sudah dilepas, dan laporan iklan."],
   ["laporan","opex","Isi biaya operasional","Masukkan gaji, listrik, internet, dan biaya lain supaya laba bersihnya lengkap."],
   ["laporan","alur","Lihat hasil akhirnya","Periksa ke mana uang pergi, dari harga produk sampai laba bersih."],
+  ["laporan","lap-unduh","Minta saran AI","Setelah HPP dan OPEX diisi, unduh atau salin laporan real, lalu berikan ke AI agent untuk dianalisa."],
   ["laporan","tema","Mode terang atau gelap","Ganti tampilan kapan saja. Tombol Panduan selalu bisa dibuka lagi."],
 ];
 const find=(t:string)=>[...document.querySelectorAll<HTMLElement>(`[data-tour="${t}"]`)].find(e=>e.getClientRects().length);

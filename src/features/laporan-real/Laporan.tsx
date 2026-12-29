@@ -6,7 +6,7 @@ import {Badge} from "@coss/ui/components/badge";
 import {Input} from "@coss/ui/components/input";
 import {Alert,AlertTitle,AlertDescription} from "@coss/ui/components/alert";
 import {Table,TableBody,TableCell,TableHead,TableHeader,TableRow} from "@coss/ui/components/table";
-import {PackageCheck,ShoppingCart,CircleX,Undo2,TriangleAlert,CircleCheck,Wallet,Megaphone,Package,Tag,Truck,Percent,Users,Landmark,Banknote,TrendingUp,TrendingDown,SlidersHorizontal,Clock,Building2,Plus,X} from "lucide-react";
+import {PackageCheck,ShoppingCart,CircleX,Undo2,TriangleAlert,CircleCheck,Wallet,Megaphone,Package,Tag,Truck,Percent,Users,Landmark,Banknote,TrendingUp,TrendingDown,SlidersHorizontal,Clock,Building2,Plus,X,Download,Copy} from "lucide-react";
 import {Upl,Total,Guide,Hpp,num,fmt,rp,dec,short,sum} from "../analisa-iklan-shopee/App";
 
 const val=(v:any)=>Number(v)||0;
@@ -154,6 +154,35 @@ export function Laporan({ads,adName,adPeriod,onAds,siap,claim,hpp,onHpp}:any){
   const shown=skus.filter((s:any)=>(s.sku+" "+s.name).toLowerCase().includes(find.trim().toLowerCase())).sort((a:any,b:any)=>b.q-a.q||b.made-a.made);
   const otherPeriod=adPeriod&&period&&(adPeriod.slice(3,10)!==period.slice(3,10));
 
+  const [note,setNote]=React.useState("");
+  const report=()=>{
+    const n=(v:number|null)=>v===null?"belum tersedia":Math.round(v).toString(),txt=(x:string)=>x.replace(/\|/g,"/").replace(/\s+/g," ");
+    const table=(head:string[],rows:any[][])=>[`| ${head.join(" | ")} |`,"|"+"---|".repeat(head.length),...rows.map(r=>`| ${r.join(" | ")} |`)];
+    return ["# Laporan real penjualan Shopee",`Periode pesanan: ${period}. Pesanan tidak batal yang sudah cair: ${paid.length} dari ${liveIds.length}${unpaid?` (BELUM FINAL: ${unpaid} pesanan, ${pending} pcs belum cair)`:""}.`,
+      "## Tugas untuk AI","Anda adalah analis keuangan dan operasional toko online. Berdasarkan data di bawah, berikan: (1) penilaian kesehatan laba dan margin; (2) sumber kebocoran terbesar (batal, retur, potongan, iklan, OPEX) dan cara menguranginya; (3) produk yang perlu didorong, diperbaiki harganya, atau dihentikan; (4) langkah prioritas 30 hari; (5) data tambahan yang dibutuhkan. Jangan mengarang angka.",
+      "## Cara membaca data","- Uang dalam Rupiah, dari file dana dilepas, bukan estimasi.","- Terjual real = pcs tidak batal, dikurangi retur, dan dananya sudah cair.",
+      "- HPP barang retur tidak dihitung (dianggap bisa dijual lagi). Uang pesanan berisi beberapa produk dibagi sesuai nilai barang.","- Biaya iklan dan OPEX tidak dibagi ke SKU.",
+      ...(adCost===null?["- PERHATIAN: biaya iklan belum diunggah, jadi belum dikurangkan dari laba."]:[]),...(otherPeriod?[`- PERHATIAN: periode iklan (${adPeriod}) berbeda dengan periode pesanan.`]:[]),
+      ...(missing.length?[`- PERHATIAN: HPP ${missing.length} SKU belum diisi, sehingga laba belum bisa dihitung.`]:[]),
+      "## Pcs",`- Dipesan: ${made} (${ids.size} pesanan)`,`- Batal: ${cancel} (${pct(cancel,made)})`,`- Retur: ${ret}`,`- Terjual real: ${real}`,...(ads.length?[`- Klaim iklan: ${claim}`]:[]),
+      "## Alasan pembatalan",...table(["Alasan","Pcs"],Object.entries(why).sort((a,b)=>b[1]-a[1])),
+      "## Alur uang",...table(["Komponen","Rupiah"],flow.map(([l,v])=>[l,n(v)])),
+      "## Rincian OPEX",...table(["Biaya","Rupiah"],items.filter(c=>c.amount).map(c=>[txt(c.name||"tanpa nama"),c.amount])),
+      "## Per SKU Induk",...table(["SKU","Produk","Dipesan","Batal","Retur","Terjual real","Uang diterima","HPP per pcs","Total HPP","Laba sebelum iklan dan OPEX"],
+        [...skus].sort((a:any,b:any)=>b.q-a.q).map((x:any)=>{const c=cogs(x);return [txt(x.sku),txt(short(x.name)).slice(0,60),x.made,x.cancel,x.ret,x.q,n(x.cash),hpp[x.sku]||"-",n(c),n(c===null?null:x.cash-c)]})),
+      "## Tren harian",...table(["Tanggal","Pcs dipesan","Pcs terjual (tanpa batal dan retur)"],days)
+    ].join("\n");
+  };
+  const download=async()=>{
+    const data=report(),filename=`laporan-real_${period.replace(/\//g,"-").replace(/ - /,"_sd_")}.md`;setNote("");
+    try{
+      const api=await (window as any).claude?.use?.("downloads");
+      if(api){await api.save({filename,data});setNote("Laporan diunduh.")}
+      else{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"text/markdown"}));a.download=filename;a.click();setNote("Jika file tidak terunduh, pakai tombol Salin laporan.")}
+    }catch{setNote("Unduhan dibatalkan atau gagal. Pakai tombol Salin laporan.")}
+  };
+  const copy=async()=>{try{await navigator.clipboard.writeText(report());setNote("Laporan disalin. Tempel ke AI agent Anda.")}catch{setNote("Gagal menyalin. Pakai tombol Unduh laporan.")}};
+
   return <div className="space-y-5">
     <div data-tour="lap-unggah" className="grid gap-x-4 gap-y-3 lg:grid-flow-col lg:grid-cols-3 lg:grid-rows-[auto_auto]">
       <div className="contents">
@@ -176,6 +205,7 @@ export function Laporan({ads,adName,adPeriod,onAds,siap,claim,hpp,onHpp}:any){
         <AlertDescription>{unpaid>0&&<span>{fmt(unpaid)} pesanan ({fmt(pending)} pcs) belum ada di file dana. Laporan ini belum final: unggah file dana dengan rentang lebih panjang atau tunggu pencairan.</span>}{otherPeriod&&<span>Periode laporan iklan ({adPeriod}) berbeda dengan periode pesanan.</span>}{adCost===null&&<span>Laporan iklan belum diunggah, jadi biaya iklan belum dikurangkan.</span>}</AlertDescription>
       </Alert>
 
+      <div data-tour="lap-unduh" className="flex flex-wrap items-center gap-2"><Button onClick={download}><Download/>Unduh laporan untuk AI</Button><Button variant="outline" onClick={copy}><Copy/>Salin laporan</Button>{note&&<span role="status" className="text-sm font-medium text-success-foreground">{note}</span>}</div>
       <Card className={"border-2 "+(profit===null?"border-blue-500 bg-blue-500/10":profit<0?"border-red-500 bg-red-500/10":"border-emerald-500 bg-emerald-500/10")}><CardPanel className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex items-center gap-4"><span className={"rounded-2xl p-4 text-white "+(profit===null?"bg-blue-600":profit<0?"bg-red-600":"bg-emerald-600")}>{profit===null?<Wallet className="size-7"/>:profit<0?<TrendingDown className="size-7"/>:<TrendingUp className="size-7"/>}</span>
           <div><div className="text-sm font-medium">{profit===null?"Uang diterima":(adCost===null?"Laba sebelum iklan":profit<0?"Rugi bersih":"Laba bersih")}</div><div className="text-4xl font-bold tabular-nums">{rp(profit??cash)}</div>
